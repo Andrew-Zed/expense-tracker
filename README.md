@@ -2,13 +2,13 @@
 
 ## **Overview**
 
-As a software engineer, I continuously look for opportunities to strengthen my understanding of database-driven applications and improve my ability to integrate databases with software systems.
+As a software engineer, I am continually expanding my knowledge of data storage technologies and database integration. For this module, I learned how to work with a cloud-hosted NoSQL database using Google Firebase Firestore.
 
-This software is a Java console application that allows users to manage expenses stored in Google Cloud Firestore. Users can add, view, update, and delete expenses while generating spending summaries from stored data.
+This software is a Java console application that allows users to manage personal expenses stored in Google Cloud Firestore. The application demonstrates cloud database connectivity and supports the creation, retrieval, modification, and deletion of expense records.
 
-SQLite was used in the initial iteration. Its database and DAO code remain in the project, but the application currently uses Firestore only; the two backends are not yet connected.
+The software also demonstrates the use of related collections within Firestore. Expenses are associated with categories through a category identifier, providing a logical relationship between the data collections.
 
-[Software Demo Video](https://youtu.be/yY72NirRFJ4)
+[Software Demo Video](https://youtu.be/AF0-OPX35Ac)
 
 ## **Persistence**
 
@@ -48,6 +48,14 @@ Libraries:
 * https://www.baeldung.com/java-connect-sqlite
 * https://dbeaver.io/
 
+* https://firebase.google.com/
+* https://firebase.google.com/docs/firestore
+* https://firebase.google.com/docs/admin/setup
+* https://cloud.google.com/firestore
+* https://docs.oracle.com/en/java/
+* https://maven.apache.org/
+
+
 ### **Future Work**
 
 * Add an abstraction that allows selecting Firestore or SQLite storage
@@ -56,3 +64,14 @@ Libraries:
 * Add data validation and exception handling improvements
 * Add export to CSV functionality
 * Add a graphical user interface
+
+
+* Add an abstraction layer to switch between SQLite and Firestore
+* Support simultaneous persistence to both SQLite and Firestore
+* Add user authentication with Firebase Authentication
+* Implement real-time Firestore listeners
+* Add data validation and improved exception handling
+* Generate monthly and yearly spending reports
+* Export expenses to CSV and PDF formats
+* Build a graphical user interface
+* Add budget tracking and category spending limits
