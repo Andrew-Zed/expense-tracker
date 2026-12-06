@@ -7,6 +7,11 @@ public class Expense {
     private double amount;
     private int categoryId;
 
+    private String categoryName;
+
+    public Expense() {
+    }
+
     public Expense(int id, String description, double amount, int categoryId) {
         this.id = id;
         this.description = description;
@@ -44,6 +49,14 @@ public class Expense {
 
     public void setCategoryId(int categoryId) {
         this.categoryId = categoryId;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
     }
 
     @Override

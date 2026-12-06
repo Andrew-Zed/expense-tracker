@@ -1,0 +1,59 @@
+package com.andrew.expensetracker;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+
+@Controller
+public class ExpenseController {
+
+    @GetMapping("/")
+    public String home() {
+
+        return "index";
+    }
+
+    @GetMapping("/expenses")
+    public String expenses(Model model)
+            throws Exception {
+
+        FirestoreExpenseDAO dao =
+                new FirestoreExpenseDAO();
+
+        model.addAttribute(
+                "expenses",
+                dao.getAllExpenses());
+
+        return "expenses";
+    }
+
+    @GetMapping("/expenses/new")
+    public String newExpense(Model model) {
+
+        model.addAttribute(
+                "expense",
+                new Expense());
+
+        return "expense-form";
+    }
+
+    @PostMapping("/expenses/save")
+    public String saveExpense(
+            @ModelAttribute Expense expense)
+            throws Exception {
+
+        FirestoreExpenseDAO dao =
+                new FirestoreExpenseDAO();
+
+        dao.addExpense(
+                expense.getDescription(),
+                expense.getAmount(),
+                String.valueOf(
+                        expense.getCategoryId()));
+
+        return "redirect:/expenses";
+    }
+
+}

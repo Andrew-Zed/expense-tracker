@@ -4,9 +4,9 @@
 
 As a software engineer, I am continually expanding my knowledge of data storage technologies and database integration. For this module, I learned how to work with a cloud-hosted NoSQL database using Google Firebase Firestore.
 
-This software is a Java console application that allows users to manage personal expenses stored in Google Cloud Firestore. The application demonstrates cloud database connectivity and supports the creation, retrieval, modification, and deletion of expense records.
+This project is a Spring Boot web application that lets users add expenses and view the expense list in a Thymeleaf interface backed by Google Cloud Firestore. The Firestore DAO also provides update, delete, and summary operations.
 
-The software also demonstrates the use of related collections within Firestore. Expenses are associated with categories through a category identifier, providing a logical relationship between the data collections.
+Expenses are stored in the `expenses` collection with a description, amount, and category ID. The web form currently supports Food, Transportation, Entertainment, and Shopping categories.
 
 [Software Demo Video](https://youtu.be/AF0-OPX35Ac)
 
@@ -24,8 +24,10 @@ Tools used:
 
 * Java 25
 * Maven
-* SQLite JDBC Driver
+* Spring Boot
+* Thymeleaf
 * Firebase Admin SDK
+* SQLite JDBC Driver (retained from the previous module)
 * IntelliJ IDEA
 * Git
 * GitHub
@@ -63,7 +65,6 @@ Libraries:
 * Generate monthly and yearly reports
 * Add data validation and exception handling improvements
 * Add export to CSV functionality
-* Add a graphical user interface
 
 
 * Add an abstraction layer to switch between SQLite and Firestore

@@ -6,7 +6,9 @@ import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 import com.google.cloud.firestore.QuerySnapshot;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -152,6 +154,77 @@ public class FirestoreExpenseDAO {
 
         System.out.println("Average Expenses: " + average);
     }
+
+    /**
+     * Returns all expenses for the web application.
+     */
+    public List<Expense> getAllExpenses() throws Exception {
+
+        ApiFuture<QuerySnapshot> future =
+                db.collection("expenses").get();
+
+        QuerySnapshot snapshot =
+                future.get();
+
+        List<Expense> expenses =
+                new ArrayList<>();
+
+        int index = 1;
+
+        for (DocumentSnapshot doc : snapshot.getDocuments()) {
+
+            String description =
+                    doc.getString("description");
+
+            String categoryId =
+                    doc.getString("categoryId");
+
+            Object amountObj =
+                    doc.get("amount");
+
+            double amount = 0;
+
+            if (amountObj instanceof Number number) {
+                amount = number.doubleValue();
+            }
+
+            Expense expense =
+                    new Expense(
+                            index++,
+                            description,
+                            amount,
+                            0
+                    );
+
+            if ("1".equals(categoryId)) {
+
+                expense.setCategoryName("Food");
+
+            } else if ("2".equals(categoryId)) {
+
+                expense.setCategoryName("Transportation");
+
+            } else if ("3".equals(categoryId)) {
+
+                expense.setCategoryName("Entertainment");
+
+            } else if ("4".equals(categoryId)) {
+
+                expense.setCategoryName("Shopping");
+
+            } else {
+
+                expense.setCategoryName("Unknown");
+
+            }
+
+            expenses.add(expense);
+        }
+
+        return expenses;
+    }
+
+
 
 
 }
