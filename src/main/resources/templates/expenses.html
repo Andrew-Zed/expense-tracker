@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <title>Expense Tracker - Expenses</title>
 
@@ -78,24 +78,119 @@
             font-weight:bold;
         }
 
+        .actions{
+            display:flex;
+            flex-wrap:wrap;
+            align-items:center;
+            gap:8px;
+        }
+
+        .edit-btn,
         .delete-btn{
-
-            background:#dc3545;
-
-            color:white;
-
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            min-height:36px;
             padding:8px 12px;
-
-            border-radius:4px;
-
+            border:0;
+            border-radius:5px;
+            color:white;
             text-decoration:none;
+            font:inherit;
+            font-weight:bold;
+            cursor:pointer;
+            transition:background-color .2s ease;
+        }
 
+        .edit-btn{
+            background:#198754;
+        }
+
+        .edit-btn:hover{
+            background:#157347;
+        }
+
+        .delete-btn{
+            background:#dc3545;
         }
 
         .delete-btn:hover{
-
             background:#bb2d3b;
+        }
 
+        .edit-btn:focus-visible,
+        .delete-btn:focus-visible{
+            outline:3px solid #212529;
+            outline-offset:2px;
+        }
+
+        .table-wrapper{
+            overflow-x:auto;
+        }
+
+        .confirmation-modal{
+            width:min(440px, calc(100% - 32px));
+            padding:0;
+            border:0;
+            border-radius:12px;
+            color:#212529;
+            box-shadow:0 12px 40px rgba(0,0,0,.25);
+        }
+
+        .confirmation-modal::backdrop{
+            background:rgba(20,30,45,.55);
+        }
+
+        .confirmation-content{
+            padding:28px;
+        }
+
+        .confirmation-content h2{
+            margin:0 0 12px;
+            font-size:1.35rem;
+        }
+
+        .confirmation-content p{
+            margin:0;
+            color:#495057;
+            line-height:1.5;
+        }
+
+        .modal-actions{
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:flex-end;
+            gap:10px;
+            margin-top:24px;
+        }
+
+        .modal-button{
+            min-height:40px;
+            padding:8px 14px;
+            border:0;
+            border-radius:5px;
+            font:inherit;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .modal-cancel{
+            background:#e9ecef;
+            color:#212529;
+        }
+
+        .modal-confirm{
+            background:#0d6efd;
+            color:white;
+        }
+
+        .modal-confirm.delete-confirm{
+            background:#dc3545;
+        }
+
+        .modal-button:focus-visible{
+            outline:3px solid #212529;
+            outline-offset:2px;
         }
 
     </style>
@@ -111,15 +206,16 @@
         Add Expense
     </a>
 
+    <div class="table-wrapper">
     <table>
 
         <thead>
         <tr>
-            <th>ID</th>
-            <th>Description</th>
-            <th>Amount</th>
-            <th>Category</th>
-            <th>Delete</th>
+            <th scope="col">ID</th>
+            <th scope="col">Description</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Category</th>
+            <th scope="col">Actions</th>
         </tr>
         </thead>
 
@@ -130,27 +226,125 @@
             <td th:text="${expense.description}"></td>
             <td th:text="${expense.amount}"></td>
             <td th:text="${expense.categoryName}"></td>
+
             <td>
-
-                <a class="delete-btn"
-                   th:href="@{/expenses/delete/{id}(id=${expense.firestoreId})}">
-
-                    Delete
-
-                </a>
-
+                <div class="actions">
+                    <a class="edit-btn"
+                       th:href="@{/expenses/edit/{id}(id=${expense.firestoreId})}"
+                       th:attr="aria-label=|Edit ${expense.description}|"
+                       data-confirm="edit"
+                       aria-haspopup="dialog"
+                       aria-controls="action-confirmation">
+                        Edit
+                    </a>
+                    <form th:action="@{/expenses/delete/{id}(id=${expense.firestoreId})}"
+                          method="post">
+                        <button class="delete-btn"
+                                type="submit"
+                                th:attr="aria-label=|Delete ${expense.description}|"
+                                data-confirm="delete"
+                                aria-haspopup="dialog"
+                                aria-controls="action-confirmation">
+                            Delete
+                        </button>
+                    </form>
+                </div>
             </td>
         </tr>
 
         </tbody>
 
     </table>
+    </div>
 
     <a href="/" class="home-link">
         ← Home
     </a>
 
 </div>
+
+<dialog id="action-confirmation"
+        class="confirmation-modal"
+        aria-labelledby="confirmation-title"
+        aria-describedby="confirmation-message">
+    <div class="confirmation-content">
+        <h2 id="confirmation-title">Confirm action</h2>
+        <p id="confirmation-message"></p>
+        <div class="modal-actions">
+            <button type="button" class="modal-button modal-cancel" id="cancel-action">
+                Cancel
+            </button>
+            <button type="button" class="modal-button modal-confirm" id="confirm-action">
+                Confirm
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<script>
+    const confirmationDialog = document.getElementById("action-confirmation");
+    const confirmationTitle = document.getElementById("confirmation-title");
+    const confirmationMessage = document.getElementById("confirmation-message");
+    const confirmAction = document.getElementById("confirm-action");
+    let pendingAction = null;
+
+    document.querySelectorAll("[data-confirm]").forEach((trigger) => {
+        trigger.addEventListener("click", (event) => {
+            const actionType = trigger.dataset.confirm;
+            const row = trigger.closest("tr");
+            const description = row?.querySelector("td:nth-child(2)")?.textContent.trim()
+                || "this expense";
+
+            event.preventDefault();
+
+            if (actionType === "edit") {
+                pendingAction = () => window.location.assign(trigger.href);
+                confirmationTitle.textContent = "Confirm edit";
+                confirmationMessage.textContent =
+                    `Continue to edit "${description}"?`;
+                confirmAction.textContent = "Continue to edit";
+                confirmAction.classList.remove("delete-confirm");
+            } else {
+                const form = trigger.closest("form");
+                if (!form) {
+                    return;
+                }
+
+                pendingAction = () => form.requestSubmit();
+                confirmationTitle.textContent = "Confirm deletion";
+                confirmationMessage.textContent =
+                    `Delete "${description}"? This action cannot be undone.`;
+                confirmAction.textContent = "Delete expense";
+                confirmAction.classList.add("delete-confirm");
+            }
+
+            confirmationDialog.showModal();
+        });
+    });
+
+    confirmAction.addEventListener("click", () => {
+        const action = pendingAction;
+        pendingAction = null;
+        confirmationDialog.close();
+        action?.();
+    });
+
+    confirmationDialog.addEventListener("close", () => {
+        pendingAction = null;
+    });
+
+    document.getElementById("cancel-action").addEventListener("click", () => {
+        confirmationDialog.close();
+        pendingAction = null;
+    });
+
+    confirmationDialog.addEventListener("click", (event) => {
+        if (event.target === confirmationDialog) {
+            confirmationDialog.close();
+            pendingAction = null;
+        }
+    });
+</script>
 
 </body>
 </html>

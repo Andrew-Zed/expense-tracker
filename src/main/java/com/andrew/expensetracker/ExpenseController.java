@@ -74,7 +74,7 @@ public class ExpenseController {
         return "redirect:/expenses";
     }
 
-    @GetMapping("/expenses/delete/{id}")
+    @PostMapping("/expenses/delete/{id}")
     public String deleteExpense(
             @org.springframework.web.bind.annotation.PathVariable
             String id)
@@ -84,6 +84,43 @@ public class ExpenseController {
                 new FirestoreExpenseDAO();
 
         dao.deleteExpense(id);
+
+        return "redirect:/expenses";
+    }
+
+    @GetMapping("/expenses/edit/{id}")
+    public String editExpense(
+            @org.springframework.web.bind.annotation.PathVariable
+            String id,
+            Model model)
+            throws Exception {
+
+        FirestoreExpenseDAO dao =
+                new FirestoreExpenseDAO();
+
+        Expense expense =
+                dao.getExpenseById(id);
+
+        model.addAttribute(
+                "expense",
+                expense);
+
+        return "expense-edit";
+    }
+
+    @PostMapping("/expenses/update")
+    public String updateExpense(
+            @ModelAttribute Expense expense)
+            throws Exception {
+
+        FirestoreExpenseDAO dao =
+                new FirestoreExpenseDAO();
+
+        dao.updateExpense(
+                expense.getFirestoreId(),
+                expense.getDescription(),
+                expense.getAmount(),
+                String.valueOf(expense.getCategoryId()));
 
         return "redirect:/expenses";
     }

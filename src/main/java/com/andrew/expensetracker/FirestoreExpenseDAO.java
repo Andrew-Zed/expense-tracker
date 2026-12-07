@@ -79,6 +79,15 @@ public class FirestoreExpenseDAO {
      * Updates an existing expense document in Firestore.
      */
     public void updateExpense(String documentId, String description, double amount) throws Exception {
+        updateExpense(documentId, description, amount, null);
+    }
+
+    public void updateExpense(
+            String documentId,
+            String description,
+            double amount,
+            String categoryId) throws Exception {
+
         String id = documentId.trim();
         if (id.isEmpty()) {
             System.out.println("Expense ID cannot be blank.");
@@ -94,6 +103,9 @@ public class FirestoreExpenseDAO {
         Map<String, Object> updates = new HashMap<>();
         updates.put("description", description);
         updates.put("amount", amount);
+        if (categoryId != null) {
+            updates.put("categoryId", categoryId);
+        }
         document.update(updates).get();
 
         System.out.println("Expense updated.");
@@ -286,6 +298,53 @@ public class FirestoreExpenseDAO {
         }
 
         return total / snapshot.size();
+    }
+
+    public Expense getExpenseById(String documentId)
+            throws Exception {
+
+        DocumentSnapshot doc =
+                db.collection("expenses")
+                        .document(documentId)
+                        .get()
+                        .get();
+
+        if (!doc.exists()) {
+
+            return null;
+
+        }
+
+        Expense expense =
+                new Expense();
+
+        expense.setFirestoreId(
+                documentId);
+
+        expense.setDescription(
+                doc.getString("description"));
+
+        Object amountObj =
+                doc.get("amount");
+
+        if (amountObj instanceof Number number) {
+
+            expense.setAmount(
+                    number.doubleValue());
+
+        }
+
+        String categoryId =
+                doc.getString("categoryId");
+
+        if(categoryId != null){
+
+            expense.setCategoryId(
+                    Integer.parseInt(categoryId));
+
+        }
+
+        return expense;
     }
 
 
