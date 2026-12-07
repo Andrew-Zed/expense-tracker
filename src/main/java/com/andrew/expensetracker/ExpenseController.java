@@ -25,6 +25,10 @@ public class ExpenseController {
                 String.format("₦%,.2f",
                         dao.getTotalSpending()));
 
+        model.addAttribute(
+                "averageExpense",
+                String.format("₦%,.2f",
+                        dao.getAverageExpense()));
 
         return "index";
     }

@@ -259,4 +259,31 @@ public class FirestoreExpenseDAO {
         return snapshot.size();
     }
 
+    public double getAverageExpense() throws Exception {
+
+        ApiFuture<QuerySnapshot> future =
+                db.collection("expenses").get();
+
+        QuerySnapshot snapshot =
+                future.get();
+
+        if (snapshot.isEmpty()) {
+            return 0;
+        }
+
+        double total = 0;
+
+        for (DocumentSnapshot doc : snapshot.getDocuments()) {
+
+            Object value = doc.get("amount");
+
+            if (value instanceof Number amount) {
+                total += amount.doubleValue();
+            }
+        }
+
+        return total / snapshot.size();
+    }
+
+
 }
