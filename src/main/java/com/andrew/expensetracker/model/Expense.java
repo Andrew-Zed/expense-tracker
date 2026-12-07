@@ -1,4 +1,4 @@
-package com.andrew.expensetracker;
+package com.andrew.expensetracker.model;
 
 public class Expense {
 

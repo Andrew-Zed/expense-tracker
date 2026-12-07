@@ -18,6 +18,14 @@ To run the application, provide a Firebase service account file at `firebase/ser
 
 The original SQLite implementation is retained in `DatabaseManager` and `ExpenseDAO`, but is not currently selected by the application. Supporting both backends in a future iteration will require a shared repository interface and an explicit strategy for synchronizing or selecting storage.
 
+## **Project Structure**
+
+* `controller` — Spring MVC request handling
+* `model` — expense and category domain models
+* `repository` — Firestore and retained SQLite data access
+* `config` — Firebase and SQLite configuration
+* `src/main/resources/templates` — Thymeleaf pages
+
 ### **Development Environment**
 
 Tools used:
@@ -74,5 +82,4 @@ Libraries:
 * Add data validation and improved exception handling
 * Generate monthly and yearly spending reports
 * Export expenses to CSV and PDF formats
-* Build a graphical user interface
 * Add budget tracking and category spending limits

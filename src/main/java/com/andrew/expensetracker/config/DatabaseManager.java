@@ -1,11 +1,17 @@
-package com.andrew.expensetracker;
+package com.andrew.expensetracker.config;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class DatabaseManager {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(DatabaseManager.class);
 
     private static final String DB_URL =
             "jdbc:sqlite:expense_tracker.db";
@@ -50,12 +56,9 @@ public class DatabaseManager {
             statement.execute(categoryTable);
             statement.execute(expenseTable);
 
-            System.out.println("Database initialized.");
+            LOGGER.info("SQLite database initialized.");
         } catch (SQLException e) {
-
-            System.out.println("Database error:");
-            e.printStackTrace();
-
+            LOGGER.error("Failed to initialize the SQLite database.", e);
         }
 
     }

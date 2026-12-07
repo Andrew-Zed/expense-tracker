@@ -1,8 +1,15 @@
-package com.andrew.expensetracker;
+package com.andrew.expensetracker.repository;
+
+import com.andrew.expensetracker.config.DatabaseManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.sql.*;
 
 public class ExpenseDAO {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(ExpenseDAO.class);
 
     /**
      * Adds a category.
@@ -21,7 +28,7 @@ public class ExpenseDAO {
             statement.executeUpdate();
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.error("Failed to add expense category to SQLite.", e);
         }
 
     }
@@ -55,12 +62,10 @@ public class ExpenseDAO {
 
             statement.executeUpdate();
 
-            System.out.println("Expense added.");
+            LOGGER.info("Expense added to SQLite.");
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
-
+            LOGGER.error("Failed to add expense to SQLite.", e);
         }
 
     }
@@ -90,21 +95,14 @@ public class ExpenseDAO {
                 ResultSet rs = statement.executeQuery(sql)
         ) {
 
+            int expenseCount = 0;
             while (rs.next()) {
-
-                System.out.println(
-                        rs.getInt("id")
-                                + " | "
-                                + rs.getString("description")
-                                + " | "
-                                + rs.getDouble("amount")
-                                + " | "
-                                + rs.getString("name"));
-
+                expenseCount++;
             }
+            LOGGER.info("Retrieved {} expenses from SQLite.", expenseCount);
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.error("Failed to retrieve expenses from SQLite.", e);
         }
 
     }
@@ -135,12 +133,12 @@ public class ExpenseDAO {
             int rows = statement.executeUpdate();
 
             if (rows > 0) {
-                System.out.println("Expense updated.");
+                LOGGER.info("Expense updated in SQLite.");
             } else {
-                System.out.println("Expense not found.");
+                LOGGER.warn("No SQLite expense was found to update.");
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.error("Failed to update expense in SQLite.", e);
         }
     }
 
@@ -161,19 +159,13 @@ public class ExpenseDAO {
             int rows = statement.executeUpdate();
 
             if (rows > 0) {
-
-                System.out.println("Expense deleted.");
-
+                LOGGER.info("Expense deleted from SQLite.");
             } else {
-
-                System.out.println("Expense not found.");
-
+                LOGGER.warn("No SQLite expense was found to delete.");
             }
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
-
+            LOGGER.error("Failed to delete expense from SQLite.", e);
         }
 
     }
@@ -199,14 +191,12 @@ public class ExpenseDAO {
                 ResultSet rs = statement.executeQuery(sql)
         ) {
 
-            System.out.println("Total Spending: " + rs.getDouble("total"));
-
-            System.out.println("Average Expense: " + rs.getDouble("average"));
+            if (rs.next()) {
+                LOGGER.debug("SQLite expense summary generated.");
+            }
 
         } catch (SQLException e) {
-
-            e.printStackTrace();
-
+            LOGGER.error("Failed to generate SQLite expense summary.", e);
         }
 
     }

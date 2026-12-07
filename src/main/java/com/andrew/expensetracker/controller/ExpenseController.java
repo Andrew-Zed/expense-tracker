@@ -1,34 +1,40 @@
-package com.andrew.expensetracker;
+package com.andrew.expensetracker.controller;
 
+import com.andrew.expensetracker.model.Expense;
+import com.andrew.expensetracker.repository.FirestoreExpenseDAO;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 public class ExpenseController {
 
+    private final FirestoreExpenseDAO expenseDAO;
+
+    public ExpenseController(FirestoreExpenseDAO expenseDAO) {
+        this.expenseDAO = expenseDAO;
+    }
+
     @GetMapping("/")
     public String home(Model model)
             throws Exception {
 
-        FirestoreExpenseDAO dao =
-                new FirestoreExpenseDAO();
-
         model.addAttribute(
                 "expenseCount",
-                dao.getExpenseCount());
+                expenseDAO.getExpenseCount());
 
         model.addAttribute(
                 "totalSpending",
                 String.format("₦%,.2f",
-                        dao.getTotalSpending()));
+                        expenseDAO.getTotalSpending()));
 
         model.addAttribute(
                 "averageExpense",
                 String.format("₦%,.2f",
-                        dao.getAverageExpense()));
+                        expenseDAO.getAverageExpense()));
 
         return "index";
     }
@@ -37,12 +43,9 @@ public class ExpenseController {
     public String expenses(Model model)
             throws Exception {
 
-        FirestoreExpenseDAO dao =
-                new FirestoreExpenseDAO();
-
         model.addAttribute(
                 "expenses",
-                dao.getAllExpenses());
+                expenseDAO.getAllExpenses());
 
         return "expenses";
     }
@@ -62,10 +65,7 @@ public class ExpenseController {
             @ModelAttribute Expense expense)
             throws Exception {
 
-        FirestoreExpenseDAO dao =
-                new FirestoreExpenseDAO();
-
-        dao.addExpense(
+        expenseDAO.addExpense(
                 expense.getDescription(),
                 expense.getAmount(),
                 String.valueOf(
@@ -80,26 +80,19 @@ public class ExpenseController {
             String id)
             throws Exception {
 
-        FirestoreExpenseDAO dao =
-                new FirestoreExpenseDAO();
-
-        dao.deleteExpense(id);
+        expenseDAO.deleteExpense(id);
 
         return "redirect:/expenses";
     }
 
     @GetMapping("/expenses/edit/{id}")
     public String editExpense(
-            @org.springframework.web.bind.annotation.PathVariable
-            String id,
+            @PathVariable String id,
             Model model)
             throws Exception {
 
-        FirestoreExpenseDAO dao =
-                new FirestoreExpenseDAO();
-
         Expense expense =
-                dao.getExpenseById(id);
+                expenseDAO.getExpenseById(id);
 
         model.addAttribute(
                 "expense",
@@ -113,10 +106,7 @@ public class ExpenseController {
             @ModelAttribute Expense expense)
             throws Exception {
 
-        FirestoreExpenseDAO dao =
-                new FirestoreExpenseDAO();
-
-        dao.updateExpense(
+        expenseDAO.updateExpense(
                 expense.getFirestoreId(),
                 expense.getDescription(),
                 expense.getAmount(),

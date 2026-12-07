@@ -1,10 +1,15 @@
-package com.andrew.expensetracker;
+package com.andrew.expensetracker.repository;
 
+import com.andrew.expensetracker.config.FirebaseConfig;
+import com.andrew.expensetracker.model.Expense;
 import com.google.api.core.ApiFuture;
 import com.google.cloud.firestore.DocumentReference;
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 import com.google.cloud.firestore.QuerySnapshot;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,7 +19,11 @@ import java.util.Map;
 /**
  * Handles Firestore CRUD operations for expenses.
  */
+@Repository
 public class FirestoreExpenseDAO {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(FirestoreExpenseDAO.class);
 
     private final Firestore db;
 
@@ -44,7 +53,7 @@ public class FirestoreExpenseDAO {
                 .add(expense)
                 .get();
 
-        System.out.println("Expense saved successfully.");
+        LOGGER.info("Expense saved to Firestore.");
     }
 
     /**
@@ -56,23 +65,12 @@ public class FirestoreExpenseDAO {
 
         QuerySnapshot snapshot = future.get();
 
-        System.out.println("\nExpenses:");
-
         if (snapshot.isEmpty()) {
-            System.out.println("No expenses found.");
+            LOGGER.info("No expenses found in Firestore.");
             return;
         }
 
-        for (DocumentSnapshot doc : snapshot.getDocuments()) {
-
-            System.out.println("Document ID: " + doc.getId());
-            System.out.println("Description: " + doc.getString("description"));
-            System.out.println("Amount: " + doc.get("amount"));
-            System.out.println("Category: " + doc.get("categoryId"));
-
-            System.out.println("----------------------");
-
-        }
+        LOGGER.info("Retrieved {} expenses from Firestore.", snapshot.size());
     }
 
     /**
@@ -90,13 +88,13 @@ public class FirestoreExpenseDAO {
 
         String id = documentId.trim();
         if (id.isEmpty()) {
-            System.out.println("Expense ID cannot be blank.");
+            LOGGER.warn("Cannot update an expense without a document ID.");
             return;
         }
 
         DocumentReference document = db.collection("expenses").document(id);
         if (!document.get().get().exists()) {
-            System.out.println("Expense not found.");
+            LOGGER.warn("No Firestore expense was found to update.");
             return;
         }
 
@@ -108,7 +106,7 @@ public class FirestoreExpenseDAO {
         }
         document.update(updates).get();
 
-        System.out.println("Expense updated.");
+        LOGGER.info("Expense updated in Firestore.");
 
     }
 
@@ -118,19 +116,19 @@ public class FirestoreExpenseDAO {
     public void deleteExpense(String documentId) throws Exception {
         String id = documentId.trim();
         if (id.isEmpty()) {
-            System.out.println("Expense ID cannot be blank.");
+            LOGGER.warn("Cannot delete an expense without a document ID.");
             return;
         }
 
         DocumentReference document = db.collection("expenses").document(id);
         if (!document.get().get().exists()) {
-            System.out.println("Expense not found.");
+            LOGGER.warn("No Firestore expense was found to delete.");
             return;
         }
 
         document.delete().get();
 
-        System.out.println("Expense deleted.");
+        LOGGER.info("Expense deleted from Firestore.");
 
     }
 
@@ -162,9 +160,7 @@ public class FirestoreExpenseDAO {
                         ? total / count
                         : 0;
 
-        System.out.println("Total Spending: " + total);
-
-        System.out.println("Average Expenses: " + average);
+        LOGGER.info("Expense summary generated for {} expense records.", count);
     }
 
     /**
@@ -346,6 +342,5 @@ public class FirestoreExpenseDAO {
 
         return expense;
     }
-
 
 }

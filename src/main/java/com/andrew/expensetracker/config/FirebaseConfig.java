@@ -1,15 +1,20 @@
-package com.andrew.expensetracker;
+package com.andrew.expensetracker.config;
 
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.cloud.firestore.Firestore;
 import com.google.firebase.cloud.FirestoreClient;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 
 public class FirebaseConfig {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(FirebaseConfig.class);
 
     /**
      * Initializes Firebase.
@@ -25,7 +30,7 @@ public class FirebaseConfig {
 
             if (FirebaseApp.getApps().isEmpty()) {
                 FirebaseApp.initializeApp(options);
-                System.out.println("Firebase initialized successfully.");
+                LOGGER.info("Firebase initialized successfully.");
             }
         }
     }
