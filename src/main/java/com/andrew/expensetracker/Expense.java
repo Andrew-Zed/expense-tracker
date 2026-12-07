@@ -9,6 +9,8 @@ public class Expense {
 
     private String categoryName;
 
+    private String firestoreId;
+
     public Expense() {
     }
 
@@ -57,6 +59,14 @@ public class Expense {
 
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
+    }
+
+    public String getFirestoreId() {
+        return firestoreId;
+    }
+
+    public void setFirestoreId(String firestoreId) {
+        this.firestoreId = firestoreId;
     }
 
     @Override

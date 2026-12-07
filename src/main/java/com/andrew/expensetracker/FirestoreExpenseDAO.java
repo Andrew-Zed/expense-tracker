@@ -196,6 +196,9 @@ public class FirestoreExpenseDAO {
                             0
                     );
 
+            expense.setFirestoreId(
+                    doc.getId());
+
             if ("1".equals(categoryId)) {
 
                 expense.setCategoryName("Food");

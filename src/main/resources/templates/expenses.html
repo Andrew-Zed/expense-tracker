@@ -78,6 +78,26 @@
             font-weight:bold;
         }
 
+        .delete-btn{
+
+            background:#dc3545;
+
+            color:white;
+
+            padding:8px 12px;
+
+            border-radius:4px;
+
+            text-decoration:none;
+
+        }
+
+        .delete-btn:hover{
+
+            background:#bb2d3b;
+
+        }
+
     </style>
 
 </head>
@@ -99,6 +119,7 @@
             <th>Description</th>
             <th>Amount</th>
             <th>Category</th>
+            <th>Delete</th>
         </tr>
         </thead>
 
@@ -109,6 +130,16 @@
             <td th:text="${expense.description}"></td>
             <td th:text="${expense.amount}"></td>
             <td th:text="${expense.categoryName}"></td>
+            <td>
+
+                <a class="delete-btn"
+                   th:href="@{/expenses/delete/{id}(id=${expense.firestoreId})}">
+
+                    Delete
+
+                </a>
+
+            </td>
         </tr>
 
         </tbody>

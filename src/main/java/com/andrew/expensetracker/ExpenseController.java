@@ -74,4 +74,18 @@ public class ExpenseController {
         return "redirect:/expenses";
     }
 
+    @GetMapping("/expenses/delete/{id}")
+    public String deleteExpense(
+            @org.springframework.web.bind.annotation.PathVariable
+            String id)
+            throws Exception {
+
+        FirestoreExpenseDAO dao =
+                new FirestoreExpenseDAO();
+
+        dao.deleteExpense(id);
+
+        return "redirect:/expenses";
+    }
+
 }
