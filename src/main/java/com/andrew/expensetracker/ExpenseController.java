@@ -10,7 +10,19 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class ExpenseController {
 
     @GetMapping("/")
-    public String home() {
+    public String home(Model model)
+            throws Exception {
+
+        FirestoreExpenseDAO dao =
+                new FirestoreExpenseDAO();
+
+        model.addAttribute(
+                "expenseCount",
+                dao.getExpenseCount());
+
+        model.addAttribute(
+                "totalSpending",
+                dao.getTotalSpending());
 
         return "index";
     }
