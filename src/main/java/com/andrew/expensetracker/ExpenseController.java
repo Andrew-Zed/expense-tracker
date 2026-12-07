@@ -22,7 +22,9 @@ public class ExpenseController {
 
         model.addAttribute(
                 "totalSpending",
-                dao.getTotalSpending());
+                String.format("₦%,.2f",
+                        dao.getTotalSpending()));
+
 
         return "index";
     }
