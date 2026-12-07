@@ -1,5 +1,8 @@
 package com.andrew.expensetracker.model;
 
+/**
+ * Represents an expense category available to the application.
+ */
 public class Category {
 
     private int id;

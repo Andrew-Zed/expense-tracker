@@ -27,9 +27,7 @@ public class FirestoreExpenseDAO {
 
     private final Firestore db;
 
-    /**
-     * Creates DAO and obtains Firestore instance.
-     */
+    /** Creates the repository with the initialized Firestore client. */
     public FirestoreExpenseDAO() {
 
         db = FirebaseConfig.getFirestore();
@@ -38,6 +36,11 @@ public class FirestoreExpenseDAO {
 
     /**
      * Creates a new expense document in Firestore.
+     *
+     * @param description expense description
+     * @param amount expense amount
+     * @param categoryId selected category identifier
+     * @throws Exception if Firestore cannot create the document
      */
     public void addExpense(String description, double amount, String categoryId) throws Exception {
 
@@ -57,7 +60,9 @@ public class FirestoreExpenseDAO {
     }
 
     /**
-     * Retrieves all expense documents from Firestore.
+     * Logs the number of expense documents currently stored.
+     *
+     * @throws Exception if Firestore cannot retrieve the documents
      */
     public void viewExpenses() throws Exception {
 
@@ -74,12 +79,26 @@ public class FirestoreExpenseDAO {
     }
 
     /**
-     * Updates an existing expense document in Firestore.
+     * Updates an expense's description and amount without changing its category.
+     *
+     * @param documentId Firestore document ID
+     * @param description updated description
+     * @param amount updated amount
+     * @throws Exception if Firestore cannot update the document
      */
     public void updateExpense(String documentId, String description, double amount) throws Exception {
         updateExpense(documentId, description, amount, null);
     }
 
+    /**
+     * Updates an expense's description, amount, and optionally its category.
+     *
+     * @param documentId Firestore document ID
+     * @param description updated description
+     * @param amount updated amount
+     * @param categoryId updated category ID, or {@code null} to leave it unchanged
+     * @throws Exception if Firestore cannot update the document
+     */
     public void updateExpense(
             String documentId,
             String description,
@@ -111,7 +130,10 @@ public class FirestoreExpenseDAO {
     }
 
     /**
-     * Deletes an existing expense document from Firestore.
+     * Deletes an expense document from Firestore.
+     *
+     * @param documentId Firestore document ID
+     * @throws Exception if Firestore cannot delete the document
      */
     public void deleteExpense(String documentId) throws Exception {
         String id = documentId.trim();
@@ -134,8 +156,9 @@ public class FirestoreExpenseDAO {
 
 
     /**
-     * Displays total and average
-     * expense values.
+     * Calculates the total and average for stored numeric expense amounts.
+     *
+     * @throws Exception if Firestore cannot retrieve the expenses
      */
     public void showSummary() throws Exception {
 
@@ -164,7 +187,10 @@ public class FirestoreExpenseDAO {
     }
 
     /**
-     * Returns all expenses for the web application.
+     * Loads expenses and category labels for the web application.
+     *
+     * @return all stored expenses
+     * @throws Exception if Firestore cannot retrieve the expenses
      */
     public List<Expense> getAllExpenses() throws Exception {
 
@@ -235,6 +261,12 @@ public class FirestoreExpenseDAO {
         return expenses;
     }
 
+    /**
+     * Calculates total spending across stored numeric expense amounts.
+     *
+     * @return total spending
+     * @throws Exception if Firestore cannot retrieve the expenses
+     */
     public double getTotalSpending() throws Exception {
 
         ApiFuture<QuerySnapshot> future =
@@ -259,6 +291,12 @@ public class FirestoreExpenseDAO {
         return total;
     }
 
+    /**
+     * Returns the number of stored expense documents.
+     *
+     * @return expense count
+     * @throws Exception if Firestore cannot retrieve the expenses
+     */
     public int getExpenseCount() throws Exception {
 
         ApiFuture<QuerySnapshot> future =
@@ -270,6 +308,12 @@ public class FirestoreExpenseDAO {
         return snapshot.size();
     }
 
+    /**
+     * Calculates the average of stored numeric expense amounts.
+     *
+     * @return average amount, or zero when there are no expenses
+     * @throws Exception if Firestore cannot retrieve the expenses
+     */
     public double getAverageExpense() throws Exception {
 
         ApiFuture<QuerySnapshot> future =
@@ -296,6 +340,13 @@ public class FirestoreExpenseDAO {
         return total / snapshot.size();
     }
 
+    /**
+     * Loads one expense by its Firestore document ID.
+     *
+     * @param documentId Firestore document ID
+     * @return the expense, or {@code null} if it does not exist
+     * @throws Exception if Firestore cannot retrieve the document
+     */
     public Expense getExpenseById(String documentId)
             throws Exception {
 

@@ -9,15 +9,30 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
+/**
+ * Handles browser requests for creating and managing expenses.
+ */
 @Controller
 public class ExpenseController {
 
     private final FirestoreExpenseDAO expenseDAO;
 
+    /**
+     * Creates the controller with its Firestore-backed repository.
+     *
+     * @param expenseDAO repository used by the expense routes
+     */
     public ExpenseController(FirestoreExpenseDAO expenseDAO) {
         this.expenseDAO = expenseDAO;
     }
 
+    /**
+     * Loads the dashboard summary.
+     *
+     * @param model view attributes for the dashboard
+     * @return the dashboard template name
+     * @throws Exception if Firestore cannot load the summary data
+     */
     @GetMapping("/")
     public String home(Model model)
             throws Exception {
@@ -39,6 +54,13 @@ public class ExpenseController {
         return "index";
     }
 
+    /**
+     * Loads all expenses for the list view.
+     *
+     * @param model view attributes for the expense list
+     * @return the expense-list template name
+     * @throws Exception if Firestore cannot load the expenses
+     */
     @GetMapping("/expenses")
     public String expenses(Model model)
             throws Exception {
@@ -50,6 +72,12 @@ public class ExpenseController {
         return "expenses";
     }
 
+    /**
+     * Opens a blank expense form.
+     *
+     * @param model view attributes for the form
+     * @return the new-expense template name
+     */
     @GetMapping("/expenses/new")
     public String newExpense(Model model) {
 
@@ -60,6 +88,13 @@ public class ExpenseController {
         return "expense-form";
     }
 
+    /**
+     * Saves an expense submitted by the new-expense form.
+     *
+     * @param expense submitted expense fields
+     * @return a redirect to the expense list
+     * @throws Exception if Firestore cannot save the expense
+     */
     @PostMapping("/expenses/save")
     public String saveExpense(
             @ModelAttribute Expense expense)
@@ -74,6 +109,13 @@ public class ExpenseController {
         return "redirect:/expenses";
     }
 
+    /**
+     * Deletes the identified expense after the list-page confirmation.
+     *
+     * @param id Firestore document ID
+     * @return a redirect to the expense list
+     * @throws Exception if Firestore cannot delete the expense
+     */
     @PostMapping("/expenses/delete/{id}")
     public String deleteExpense(
             @org.springframework.web.bind.annotation.PathVariable
@@ -85,6 +127,14 @@ public class ExpenseController {
         return "redirect:/expenses";
     }
 
+    /**
+     * Loads an existing expense into the edit form.
+     *
+     * @param id Firestore document ID
+     * @param model view attributes for the edit form
+     * @return the edit-expense template name
+     * @throws Exception if Firestore cannot retrieve the expense
+     */
     @GetMapping("/expenses/edit/{id}")
     public String editExpense(
             @PathVariable String id,
@@ -101,6 +151,13 @@ public class ExpenseController {
         return "expense-edit";
     }
 
+    /**
+     * Saves changes submitted by the edit form.
+     *
+     * @param expense updated expense fields
+     * @return a redirect to the expense list
+     * @throws Exception if Firestore cannot update the expense
+     */
     @PostMapping("/expenses/update")
     public String updateExpense(
             @ModelAttribute Expense expense)

@@ -8,6 +8,9 @@ import java.sql.Statement;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Provides connections and initialization for the retained SQLite database.
+ */
 public class DatabaseManager {
 
     private static final Logger LOGGER =
@@ -17,7 +20,10 @@ public class DatabaseManager {
             "jdbc:sqlite:expense_tracker.db";
 
     /**
-     * Creates database connection.
+     * Opens a connection to the local SQLite database.
+     *
+     * @return an open SQLite connection
+     * @throws SQLException if a database connection cannot be opened
      */
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(DB_URL);
@@ -25,7 +31,7 @@ public class DatabaseManager {
     }
 
     /**
-     * Creates tables if they do not exist.
+     * Creates the SQLite tables if they do not already exist.
      */
     public static void initializeDatabase() {
 

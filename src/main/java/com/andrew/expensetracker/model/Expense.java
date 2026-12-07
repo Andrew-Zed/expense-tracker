@@ -1,5 +1,8 @@
 package com.andrew.expensetracker.model;
 
+/**
+ * Expense data used by the web forms and Firestore repository.
+ */
 public class Expense {
 
     private int id;

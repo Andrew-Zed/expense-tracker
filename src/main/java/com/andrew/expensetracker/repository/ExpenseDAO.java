@@ -6,6 +6,9 @@ import org.slf4j.LoggerFactory;
 
 import java.sql.*;
 
+/**
+ * Legacy SQLite data access retained from the earlier project module.
+ */
 public class ExpenseDAO {
 
     private static final Logger LOGGER =

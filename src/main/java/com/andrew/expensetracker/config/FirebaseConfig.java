@@ -11,6 +11,9 @@ import org.slf4j.LoggerFactory;
 import java.io.FileInputStream;
 import java.io.IOException;
 
+/**
+ * Configures Firebase Admin and provides access to Firestore.
+ */
 public class FirebaseConfig {
 
     private static final Logger LOGGER =
@@ -18,6 +21,11 @@ public class FirebaseConfig {
 
     /**
      * Initializes Firebase.
+     */
+    /**
+     * Initializes the default Firebase app from the local service account.
+     *
+     * @throws IOException if the service-account file cannot be read
      */
     public static void initializeFirebase() throws IOException {
         try (FileInputStream serviceAccount =
@@ -37,6 +45,11 @@ public class FirebaseConfig {
 
     /**
      * Returns Firestore instance.
+     */
+    /**
+     * Returns the Firestore client for the initialized Firebase app.
+     *
+     * @return Firestore client
      */
     public static Firestore getFirestore() {
 
